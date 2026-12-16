@@ -99,6 +99,9 @@ function add() {
 }
 
 function viewPlants() {
+    const form = document.querySelector(".inputSpace .plant-form");
+    if (form) form.remove();
+
     const plantList = document.querySelector("#plant-list");
     plantList.hidden = false;
     renderPlants();
