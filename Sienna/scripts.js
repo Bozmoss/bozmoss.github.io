@@ -1,150 +1,141 @@
-const STORAGE_KEY = 'sienna-plant-corner-plants';
-const plantGrid = document.querySelector('#plant-grid');
-const plantCount = document.querySelector('#plant-count');
-const plantForm = document.querySelector('#plant-form');
-const lastWateredInput = plantForm.elements.lastWatered;
-
-const today = new Date();
-const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
-  .toISOString()
-  .slice(0, 10);
-lastWateredInput.value = localToday;
-lastWateredInput.max = localToday;
-
-let plants = loadPlants();
+const STORAGE_KEY = "sienna-plants-list";
+const plants = loadPlants();
 
 function loadPlants() {
-  try {
-    const savedPlants = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    return Array.isArray(savedPlants) ? savedPlants : [];
-  } catch (error) {
-    console.error('Could not load saved plants.', error);
-    return [];
-  }
+    try {
+        const savedPlants = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        if (!Array.isArray(savedPlants) || !savedPlants.every((plant) => (
+            plant && typeof plant.name === "string" && typeof plant.condition === "string"
+        ))) {
+            throw new Error("Saved plant data has an unexpected format.");
+        }
+        return savedPlants;
+    } catch (error) {
+        console.error("Could not load saved plants.", error);
+        return [];
+    }
 }
 
 function savePlants() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(plants));
-  } catch (error) {
-    console.error('Could not save plants.', error);
-  }
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(plants));
+    } catch (error) {
+        console.error("Could not save plants.", error);
+    }
 }
 
-function daysSince(dateString) {
-  const now = new Date();
-  const [year, month, day] = dateString.split('-').map(Number);
-  const wateredAt = Date.UTC(year, month - 1, day);
-  const todayAt = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.max(0, Math.floor((todayAt - wateredAt) / 86400000));
+function add() {
+    const plantList = document.querySelector("#plant-list");
+    plantList.replaceChildren();
+    plantList.hidden = true;
+
+    const inputSpace = document.querySelector(".inputSpace");
+    const existingForm = inputSpace.querySelector(".plant-form");
+
+    if (existingForm) {
+        existingForm.querySelector('input[name="plant"]').focus();
+        return;
+    }
+
+    const form = document.createElement("form");
+    form.className = "plant-form";
+
+    const plantLabel = document.createElement("label");
+    plantLabel.htmlFor = "plant-name";
+    plantLabel.textContent = "Plant Name: ";
+
+    const plantInput = document.createElement("input");
+    plantInput.type = "text";
+    plantInput.name = "plant";
+    plantInput.id = "plant-name";
+    plantInput.placeholder = "Enter a plant name";
+    plantInput.required = true;
+
+    const conditionLabel = document.createElement("label");
+    conditionLabel.htmlFor = "watering-condition";
+    conditionLabel.textContent = "Watering Condition: ";
+
+    const conditionInput = document.createElement("input");
+    conditionInput.type = "text";
+    conditionInput.name = "wateringCondition";
+    conditionInput.id = "watering-condition";
+    conditionInput.placeholder = "e.g., 1-2 days, when soil dry";
+    conditionInput.required = true;
+
+    const submitButton = document.createElement("button");
+    submitButton.type = "submit";
+    submitButton.className = "btn add";
+    submitButton.textContent = "Add to Plants";
+
+    form.append(
+        plantLabel,
+        plantInput,
+        document.createElement("br"),
+        conditionLabel,
+        conditionInput,
+        document.createElement("br"),
+        submitButton,
+    );
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        plantInput.value = plantInput.value.trim();
+        conditionInput.value = conditionInput.value.trim();
+        if (!form.reportValidity()) return;
+
+        plants.push({
+            name: plantInput.value,
+            condition: conditionInput.value,
+        });
+        savePlants();
+        form.remove();
+
+        if (!document.querySelector("#plant-list").hidden) {
+            renderPlants();
+        }
+    });
+
+    inputSpace.appendChild(form);
+    plantInput.focus();
 }
 
-function formatWaterStatus(plant) {
-  const days = daysSince(plant.lastWatered);
-  const remaining = Number(plant.interval) - days;
-
-  if (remaining <= 0) {
-    return { text: 'Ready for a drink', due: true };
-  }
-
-  if (days === 0) {
-    return { text: 'Watered today', due: false };
-  }
-
-  return {
-    text: `Water in ${remaining} ${remaining === 1 ? 'day' : 'days'}`,
-    due: false,
-  };
+function viewPlants() {
+    const plantList = document.querySelector("#plant-list");
+    plantList.hidden = false;
+    renderPlants();
 }
 
 function renderPlants() {
-  plantCount.textContent = plants.length;
+    const plantList = document.querySelector("#plant-list");
 
-  if (plants.length === 0) {
-    plantGrid.innerHTML = '<p class="empty-state">Your garden is waiting for its first leafy friend. Add a plant below to get started.</p>';
-    return;
-  }
+    if (plants.length === 0) {
+        const emptyMessage = document.createElement("p");
+        emptyMessage.textContent = "No plants added yet.";
+        plantList.replaceChildren(emptyMessage);
+        return;
+    }
 
-  plantGrid.replaceChildren(
-    ...plants.map((plant) => {
-      const card = document.createElement('article');
-      card.className = 'plant-card';
+    plantList.replaceChildren(...plants.map((plant, index) => {
+        const card = document.createElement("article");
+        card.className = "plant-card";
 
-      const top = document.createElement('div');
-      top.className = 'plant-card-top';
-      const icon = document.createElement('span');
-      icon.className = 'plant-icon';
-      icon.setAttribute('aria-hidden', 'true');
-      icon.textContent = '🌿';
-      const removeButton = document.createElement('button');
-      removeButton.className = 'delete-button';
-      removeButton.type = 'button';
-      removeButton.dataset.remove = plant.id;
-      removeButton.setAttribute('aria-label', `Remove ${plant.name}`);
-      removeButton.textContent = '×';
-      top.append(icon, removeButton);
+        const removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.className = "remove-plant";
+        removeButton.textContent = "×";
+        removeButton.setAttribute("aria-label", `Remove ${plant.name}`);
+        removeButton.addEventListener("click", () => {
+            plants.splice(index, 1);
+            savePlants();
+            renderPlants();
+        });
 
-      const name = document.createElement('h3');
-      name.textContent = plant.name;
-      const meta = document.createElement('p');
-      meta.className = 'plant-meta';
-      meta.textContent = `Water every ${plant.interval} ${plant.interval === 1 ? 'day' : 'days'}`;
+        const name = document.createElement("h2");
+        name.textContent = plant.name;
 
-      const bottom = document.createElement('div');
-      bottom.className = 'plant-card-bottom';
-      const status = document.createElement('span');
-      const watering = formatWaterStatus(plant);
-      status.className = `water-status${watering.due ? ' due' : ''}`;
-      status.textContent = watering.text;
-      const waterButton = document.createElement('button');
-      waterButton.className = 'water-button';
-      waterButton.type = 'button';
-      waterButton.dataset.water = plant.id;
-      waterButton.textContent = 'Watered today';
-      bottom.append(status, waterButton);
+        const condition = document.createElement("p");
+        condition.textContent = `Watering condition: ${plant.condition}`;
 
-      card.append(top, name, meta, bottom);
-      return card;
-    }),
-  );
+        card.append(removeButton, name, condition);
+        return card;
+    }));
 }
-
-plantForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  const formData = new FormData(plantForm);
-
-  plants.push({
-    id: crypto.randomUUID(),
-    name: formData.get('name').trim(),
-    interval: Number(formData.get('interval')),
-    lastWatered: formData.get('lastWatered'),
-  });
-
-  savePlants();
-  renderPlants();
-  plantForm.reset();
-  plantForm.elements.interval.value = '7';
-  lastWateredInput.value = localToday;
-});
-
-plantGrid.addEventListener('click', (event) => {
-  const button = event.target.closest('button');
-  if (!button) return;
-
-  if (button.dataset.water) {
-    plants = plants.map((plant) => (
-      plant.id === button.dataset.water
-        ? { ...plant, lastWatered: localToday }
-        : plant
-    ));
-  } else if (button.dataset.remove) {
-    plants = plants.filter((plant) => plant.id !== button.dataset.remove);
-  } else {
-    return;
-  }
-
-  savePlants();
-  renderPlants();
-});
-
-renderPlants();

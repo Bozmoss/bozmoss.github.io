@@ -1,84 +1,22 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f6f5ed">
-    <title>Sienna's Plant Corner</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="scripts.js" defer></script>
-  </head>
-  <body>
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="Sienna's Plant Corner home">
-        <span class="brand-mark" aria-hidden="true">✳</span>
-        <span>Sienna's plant corner</span>
-      </a>
-      <span class="topbar-note"><span class="live-dot"></span> A little greener every day</span>
-    </header>
-
-    <main class="page-shell">
-      <section class="welcome" aria-labelledby="welcome-title">
-        <div class="welcome-copy">
-          <p class="eyebrow">YOUR VERY OWN INDOOR GARDEN</p>
-          <h1 id="welcome-title">Make room<br>for <em>more green.</em></h1>
-          <p class="welcome-text">A happy little home for your leafy friends. Keep their care in one place and never miss a watering day.</p>
-          <a class="jump-link" href="#plant-list">Meet your plants <span aria-hidden="true">↓</span></a>
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Sienna's Plants</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width-device-width, initial-scale=1">
+        <link rel="stylesheet" href="style.css">
+        <script src="scripts.js"></script>
+    </head>
+    <body>
+        <div class="header">
+            <h1>Sienna's Plants</h1>
+            <p>Welcome</p>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <span class="sun-disc"></span>
-          <span class="hero-leaf leaf-one"></span>
-          <span class="hero-leaf leaf-two"></span>
-          <span class="hero-leaf leaf-three"></span>
-          <span class="hero-leaf leaf-four"></span>
-          <span class="hero-stem"></span>
-          <span class="hero-pot"></span>
-          <span class="hero-pot-rim"></span>
+        <div class="functions">
+            <button class="btn add" type="button" onclick="add()">Add A Plant</button>
+            <button class="btn add" type="button" onclick="viewPlants()">View Plants</button>
         </div>
-        <div class="hero-caption"><span>01</span> GOOD THINGS GROW HERE</div>
-      </section>
-
-      <section class="garden-section" id="plant-list" aria-labelledby="garden-title">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">THE INDOOR JUNGLE</p>
-            <h2 id="garden-title">Your plants <span id="plant-count">0</span></h2>
-          </div>
-          <p class="section-note">Every leaf has its own little rhythm.</p>
-        </div>
-        <div class="plant-grid" id="plant-grid" aria-live="polite"></div>
-      </section>
-
-      <section class="add-section" aria-labelledby="add-title">
-        <div class="add-intro">
-          <p class="eyebrow">A NEW LITTLE FRIEND?</p>
-          <h2 id="add-title">Add a plant</h2>
-          <p>Give your newest leafy roommate a spot in the garden.</p>
-        </div>
-        <form id="plant-form" class="plant-form">
-          <label>
-            Plant name
-            <input name="name" type="text" placeholder="e.g. Monstera" required maxlength="40">
-          </label>
-          <label>
-            Water every
-            <span class="input-with-unit">
-              <input name="interval" type="number" min="1" max="90" value="7" required>
-              <span>days</span>
-            </span>
-          </label>
-          <label>
-            Last watered
-            <input name="lastWatered" type="date" required>
-          </label>
-          <button class="add-button" type="submit"><span aria-hidden="true">＋</span> Add to my garden</button>
-        </form>
-      </section>
-
-      <footer>
-        <span>Made for Sienna <span aria-hidden="true">♡</span></span>
-        <span>Take it slow. Let it grow.</span>
-      </footer>
-    </main>
-  </body>
+        <div class="inputSpace"></div>
+        <div id="plant-list" class="plant-list" hidden></div>
+    </body>
 </html>
